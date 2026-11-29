@@ -60,6 +60,14 @@ body {
   font-family: 'Soria', sans-serif;
 }
 
+/* Scrolls without showing a scrollbar (the dock's section strip on narrow screens). */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Notes are written in the Excalidraw hand, so they read like a sketchbook rather than an article. */
 .sketch {
   font-family: 'Virgil', 'Segoe Print', 'Comic Sans MS', cursive;
@@ -345,7 +353,7 @@ html[data-inspecting] [data-inspect]:focus-visible {
    Wireframe mode (hidden; see components/wireframe). One layer, keyed on html[data-wireframe],
    restyles the same markup as a greyscale wireframe on grid paper: no fills, no radii, no shadows,
    dashed boxes around the structure, images as crossed placeholders. Scoped to the page's own
-   <main> and <footer>, so overlays like the command palette keep their normal look.
+   <main> and <footer>, so overlays like the dock keep their normal look.
    ------------------------------------------------------------------------------------------------ */
 html[data-wireframe] {
   --wf-ink: #404040;

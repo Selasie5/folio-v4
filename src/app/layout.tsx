@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import "./globals.css";
 import Footer from "@/components/layout/Footer";
-import CommandPaletteData from "@/components/palette/CommandPaletteData";
+import SiteDock from "@/components/layout/SiteDock";
 
 
 
@@ -24,11 +24,11 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: `try { document.documentElement.classList.toggle('dark', localStorage.getItem('portfolio-theme') !== 'light'); } catch {}` }} />
       </head>
-      <body className="mx-auto w-full max-w-[648px] px-6 py-10 antialiased sm:pt-14 sm:pb-12">
+      <body className="mx-auto w-full max-w-[648px] px-6 pt-10 pb-32 antialiased sm:pt-14">
         {/* <BackgroundSoundController/> */}
         {children}
         <Footer/>
-        <CommandPaletteData />
+        <SiteDock />
       </body>
     </html>
   );

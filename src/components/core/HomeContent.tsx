@@ -8,7 +8,6 @@ import SideQuests from "@/components/core/SideQuests";
 import type { SideQuest } from "@/content/sidequests";
 import Experience from "@/components/core/Experience";
 import ThemeToggle from "@/components/core/ThemeToggle";
-import CommandPaletteTrigger from "@/components/palette/CommandPaletteTrigger";
 import Biography from "@/components/core/Biography";
 import Writing from "@/components/core/Writing";
 import IncidentNotes from "@/components/incidents/IncidentList";
@@ -73,7 +72,6 @@ export default function HomeContent({ content, posts = [], sideQuests = [], vide
           </div>
         </div>
         <div className="flex shrink-0 items-center">
-          <CommandPaletteTrigger />
           <ThemeToggle />
         </div>
       </section>
