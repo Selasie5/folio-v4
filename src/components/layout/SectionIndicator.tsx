@@ -78,6 +78,17 @@ export default function SectionIndicator() {
   const smoothProgress = useSpring(scrollYProgress, RING_SPRING);
   const ringProgress = reduceMotion ? scrollYProgress : smoothProgress;
 
+  // Both pills sit at the bottom centre, so while this one is showing, the site dock steps aside
+  // (see .site-dock in globals.css). Back near the top the indicator hides and the dock returns.
+  useEffect(() => {
+    const root = document.documentElement;
+    if (title) root.dataset.readingIndicator = "";
+    else delete root.dataset.readingIndicator;
+    return () => {
+      delete root.dataset.readingIndicator;
+    };
+  }, [title]);
+
   useEffect(() => {
     // setState bails out when the title is unchanged, so scrolling within a section doesn't re-render.
     const update = () => setTitle(readActiveTitle());
