@@ -45,6 +45,9 @@ const ITEM_BASE =
   "relative flex h-10 shrink-0 items-center justify-center rounded-full text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gray-400 dark:focus-visible:ring-neutral-500";
 const ICON_ONLY = "w-10 text-gray-500 hover:text-black dark:text-neutral-400 dark:hover:text-white";
 
+// Long enough to move the pointer from an item up onto its tooltip, short enough to feel immediate.
+const TIP_HIDE_DELAY_MS = 150;
+
 /** Which item the tooltip is over, and where its centre sits relative to the dock. */
 interface Tip {
   label: string;
@@ -74,20 +77,48 @@ export default function Dock({ mailHref }: { mailHref: string }) {
     strip.scrollTo({ left, behavior: reduceMotion ? "auto" : "smooth" });
   }, [pathname, reduceMotion]);
 
+  // Leaving an item doesn't close its tooltip straight away, so the pointer can cross the small gap
+  // onto the tooltip and stay there (WCAG 2.2, 1.4.13: hoverable). It closes once the pointer has
+  // left both the item and the tooltip.
+  const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cancelHide = () => {
+    if (hideTimer.current) clearTimeout(hideTimer.current);
+    hideTimer.current = null;
+  };
+  const hideTip = () => {
+    cancelHide();
+    setTip(null);
+  };
+  const hideTipSoon = () => {
+    cancelHide();
+    hideTimer.current = setTimeout(() => setTip(null), TIP_HIDE_DELAY_MS);
+  };
+  useEffect(() => cancelHide, []);
+
   // A tap on a phone counts as hover; drop the tooltip once the page changes.
-  useEffect(() => setTip(null), [pathname]);
+  useEffect(hideTip, [pathname]);
+
+  // Escape dismisses the tooltip without moving the pointer or focus (1.4.13: dismissible).
+  useEffect(() => {
+    if (!tip) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") hideTip();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [tip]);
 
   // The strip clips anything that overflows it, so the tooltip lives on the dock and is
   // positioned over the item instead of inside it.
   const showTip = (label: string) => (event: { currentTarget: HTMLElement }) => {
+    cancelHide();
     const dock = nav.current?.getBoundingClientRect();
     const item = event.currentTarget.getBoundingClientRect();
     if (dock) setTip({ label, x: item.left + item.width / 2 - dock.left });
   };
-  const hideTip = () => setTip(null);
   const tipHandlers = (label: string) => ({
     onPointerEnter: showTip(label),
-    onPointerLeave: hideTip,
+    onPointerLeave: hideTipSoon,
     onFocus: showTip(label),
     onBlur: hideTip,
   });
@@ -110,10 +141,15 @@ export default function Dock({ mailHref }: { mailHref: string }) {
             animate={{ opacity: 1, x: "-50%", y: 0 }}
             exit={reduceMotion ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, x: "-50%", y: 4 }}
             transition={{ duration: 0.12 }}
-            className="pointer-events-none absolute bottom-full mb-2 whitespace-nowrap rounded-md bg-black px-2 py-1 text-xs font-medium text-white shadow-md dark:bg-white dark:text-black"
+            onPointerEnter={cancelHide}
+            onPointerLeave={hideTipSoon}
+            // The transparent bottom padding fills the gap down to the dock, so the hover area is continuous.
+            className="absolute bottom-full whitespace-nowrap pb-2"
             style={{ left: tip.x }}
           >
-            {tip.label}
+            <span className="block rounded-md bg-black px-2 py-1 text-xs font-medium text-white shadow-md dark:bg-white dark:text-black">
+              {tip.label}
+            </span>
           </motion.span>
         )}
       </AnimatePresence>
