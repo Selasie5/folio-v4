@@ -14,7 +14,7 @@ export default function NotesPage() {
       <PageTopBar href="/" label="Back home" />
       <header className="mt-8">
         <h1 className="text-2xl leading-tight text-black dark:text-neutral-100 mono">Notes</h1>
-        <p className="sketch mt-3 max-w-[52ch] text-[15px] leading-7 text-gray-500 dark:text-neutral-400">
+        <p className="mt-3 max-w-[52ch] text-sm leading-6 text-gray-500 dark:text-neutral-400">
           Running notes from things I&apos;m learning by building them. Each one grows an entry at a time, with the commits behind it.
         </p>
       </header>

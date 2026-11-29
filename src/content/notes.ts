@@ -99,6 +99,11 @@ export function lastUpdated(note: Note): string | undefined {
 // Times are shown in Accra time (GMT), where the notes are written.
 const TIME_ZONE = "Africa/Accra";
 
+/** "29 Nov 2026", the same date style as the site's other lists. */
+export function formatNoteDate(at: string) {
+  return new Date(at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: TIME_ZONE });
+}
+
 /** "Sun 29 Nov 2026" */
 export function formatNoteDay(at: string) {
   return new Date(at).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: TIME_ZONE });

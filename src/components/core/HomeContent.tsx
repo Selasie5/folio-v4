@@ -18,7 +18,8 @@ import MoreLink from "@/components/core/MoreLink";
 import VideoLibrary from "@/components/core/VideoLibrary";
 import Bookshelf from "@/components/core/Bookshelf";
 import Listening, { NowPlayingLine } from "@/components/core/Listening";
-import type { LikedSong, NowPlaying } from "@/lib/spotify";
+import type { ListeningPayload } from "@/app/api/listening/route";
+import { useEffect, useState } from "react";
 import type { Book } from "@/content/books";
 import type { Video } from "@/content/videos";
 import type { Post } from "@/content/devto";
@@ -32,10 +33,27 @@ interface HomeContentProps {
   sideQuests?: SideQuest[];
   videos?: Video[];
   books?: Book[];
-  listening?: { nowPlaying: NowPlaying | null; liked: LikedSong[]; playedLabel?: string };
+  /** True once Spotify is connected; the listening bits then load from /api/listening after the page shows. */
+  spotifyEnabled?: boolean;
 }
 
-export default function HomeContent({ content, posts = [], sideQuests = [], videos = [], books = [], listening }: HomeContentProps) {
+/** Spotify, fetched in the browser so the cached page never waits on it. Null until it arrives (or if it fails). */
+function useListening(enabled: boolean): ListeningPayload | null {
+  const [listening, setListening] = useState<ListeningPayload | null>(null);
+  useEffect(() => {
+    if (!enabled) return;
+    const controller = new AbortController();
+    fetch("/api/listening", { signal: controller.signal })
+      .then((response) => (response.ok ? (response.json() as Promise<ListeningPayload>) : null))
+      .then(setListening)
+      .catch(() => {});
+    return () => controller.abort();
+  }, [enabled]);
+  return listening;
+}
+
+export default function HomeContent({ content, posts = [], sideQuests = [], videos = [], books = [], spotifyEnabled = false }: HomeContentProps) {
+  const listening = useListening(spotifyEnabled);
   const {
     profile,
     experiences = [],
