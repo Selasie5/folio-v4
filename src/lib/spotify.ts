@@ -36,6 +36,9 @@ export const spotifyConfigured = Boolean(clientId && clientSecret && refreshToke
 const live = process.env.NODE_ENV === "production" ? { next: { revalidate: 30 } } : { cache: "no-store" as const };
 const slow = process.env.NODE_ENV === "production" ? { next: { revalidate: 600 } } : { cache: "no-store" as const };
 
+// Spotify sometimes hangs; give up quickly so a slow response can never hold a page or the API route.
+const TIMEOUT_MS = 4000;
+
 let cachedToken: { value: string; expiresAt: number } | null = null;
 
 async function accessToken(): Promise<string | null> {
@@ -49,6 +52,7 @@ async function accessToken(): Promise<string | null> {
     },
     body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: refreshToken! }),
     cache: "no-store",
+    signal: AbortSignal.timeout(TIMEOUT_MS),
   });
   if (!response.ok) {
     console.error(`Spotify token refresh failed (${response.status}).`);
@@ -62,7 +66,11 @@ async function accessToken(): Promise<string | null> {
 async function spotify<T>(path: string, options: RequestInit): Promise<T | null> {
   const token = await accessToken();
   if (!token) return null;
-  const response = await fetch(`https://api.spotify.com/v1${path}`, { ...options, headers: { Authorization: `Bearer ${token}` } });
+  const response = await fetch(`https://api.spotify.com/v1${path}`, {
+    ...options,
+    headers: { Authorization: `Bearer ${token}` },
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
   // 204 means "nothing playing right now".
   if (response.status === 204 || !response.ok) return null;
   return (await response.json()) as T;
