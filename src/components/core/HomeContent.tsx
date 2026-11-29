@@ -13,6 +13,8 @@ import Biography from "@/components/core/Biography";
 import Writing from "@/components/core/Writing";
 import IncidentNotes from "@/components/incidents/IncidentList";
 import { incidents } from "@/content/incidents";
+import Notes from "@/components/notes/NoteList";
+import { notes } from "@/content/notes";
 import MoreLink from "@/components/core/MoreLink";
 import VideoLibrary from "@/components/core/VideoLibrary";
 import Bookshelf from "@/components/core/Bookshelf";
@@ -111,6 +113,8 @@ export default function HomeContent({ content, posts = [], sideQuests = [], vide
       <Writing posts={posts} />
 
       <IncidentNotes incidents={incidents} />
+
+      <Notes notes={notes} />
 
       <SideQuests quests={sideQuests} />
 

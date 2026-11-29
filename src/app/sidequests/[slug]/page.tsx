@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronRightIcon, LockClosedIcon } from "@heroicons/react/20/solid";
 import ConfidentialStory from "@/components/core/ConfidentialStory";
@@ -6,6 +7,8 @@ import SideQuestStory from "@/components/core/SideQuestStory";
 import PageTopBar from "@/components/layout/PageTopBar";
 import SectionIndicator from "@/components/layout/SectionIndicator";
 import StatusTag from "@/components/core/StatusTag";
+import { DraftTag } from "@/components/core/DraftPost";
+import { notes } from "@/content/notes";
 import { confidentialAccessConfigured } from "@/sanity/confidential";
 import { getSideQuest, getSideQuests } from "@/sanity/fetchSideQuests";
 
@@ -34,6 +37,8 @@ export default async function SideQuestPage({ params }: { params: Params }) {
   if (!quest) notFound();
 
   const meta = [quest.period, quest.role].filter(Boolean);
+  // A draft quest points at the note that logs its build, matched by repository link.
+  const buildLog = quest.draft && quest.link ? notes.find((note) => note.repo?.href === quest.link?.href) : undefined;
   const contactHref = `mailto:${ACCESS_REQUEST_EMAIL}?subject=${encodeURIComponent(`Access to ${quest.name}`)}`;
 
   return (
@@ -46,7 +51,7 @@ export default async function SideQuestPage({ params }: { params: Params }) {
           <h1 className="text-2xl leading-tight text-black dark:text-neutral-100 mono">{quest.name}</h1>
           <p className="mt-2 text-sm leading-6 text-gray-500 dark:text-neutral-400">{quest.tagline}</p>
           <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-gray-500 dark:text-neutral-400">
-            <StatusTag status={quest.status} />
+            {quest.draft ? <DraftTag /> : <StatusTag status={quest.status} />}
             {quest.confidential && (
               <span className="inline-flex items-center gap-1">
                 <LockClosedIcon aria-hidden className="h-3.5 w-3.5" />
@@ -76,7 +81,22 @@ export default async function SideQuestPage({ params }: { params: Params }) {
           </div>
         </header>
 
-        {!quest.confidential && <SideQuestStory intro={quest.intro} sections={quest.sections} />}
+        {!quest.confidential && !quest.draft && <SideQuestStory intro={quest.intro} sections={quest.sections} />}
+
+        {quest.draft && (
+          <div className="mt-8 space-y-3 rounded-lg border border-dashed border-gray-300 px-4 py-4 text-sm leading-6 text-gray-600 dark:border-neutral-700 dark:text-neutral-300">
+            <p>This one is still being written. The full write-up is on its way.</p>
+            {buildLog && (
+              <p>
+                In the meantime, the build log lives in{" "}
+                <Link href={`/notes/${buildLog.slug}`} className="bio-text-link text-black transition-colors hover:text-gray-600 dark:text-white dark:hover:text-neutral-300">
+                  {buildLog.title}
+                </Link>
+                .
+              </p>
+            )}
+          </div>
+        )}
 
         {/* Always locked on load: unlocking lives only in that page's memory. */}
         {quest.confidential && (

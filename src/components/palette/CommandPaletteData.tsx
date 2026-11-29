@@ -1,5 +1,6 @@
 import { withSlugs } from "@/content/experience";
 import { formatPostDate } from "@/content/devto";
+import { notes } from "@/content/notes";
 import { getPortfolioContent } from "@/sanity/fetchPortfolio";
 import { getPosts } from "@/sanity/fetchPosts";
 import { getSideQuests } from "@/sanity/fetchSideQuests";
@@ -10,6 +11,7 @@ const PAGES: PaletteEntry[] = [
   { id: "page-home", group: "Go to", label: "Home", href: "/" },
   { id: "page-experience", group: "Go to", label: "Work Experience", href: "/experience" },
   { id: "page-writing", group: "Go to", label: "Writing", href: "/writing" },
+  { id: "page-notes", group: "Go to", label: "Notes", href: "/notes" },
   { id: "page-sidequests", group: "Go to", label: "Side Quests", href: "/sidequests" },
   { id: "page-videos", group: "Go to", label: "Videos", href: "/videos" },
   { id: "page-books", group: "Go to", label: "Books", href: "/books" },
@@ -45,12 +47,19 @@ export default async function CommandPaletteData() {
     id: `quest-${quest.slug}`,
     group: "Side quests",
     label: quest.name,
-    hint: quest.confidential ? "Confidential" : quest.tagline,
+    hint: quest.confidential ? "Confidential" : quest.draft ? "Draft" : quest.tagline,
     href: `/sidequests/${quest.slug}`,
+  }));
+  const noteEntries: PaletteEntry[] = notes.map((note) => ({
+    id: `note-${note.slug}`,
+    group: "Notes",
+    label: note.title,
+    hint: `${note.entries.length} ${note.entries.length === 1 ? "entry" : "entries"}`,
+    href: `/notes/${note.slug}`,
   }));
 
   const contact = (name: string) => content.contacts?.find((item) => item.label?.trim().toLowerCase() === name)?.href;
   const email = contact("mail")?.replace(/^mailto:/i, "").split("?")[0];
 
-  return <CommandPalette entries={[...PAGES, ...roles, ...writing, ...sideQuests]} email={email} github={contact("github")} />;
+  return <CommandPalette entries={[...PAGES, ...roles, ...writing, ...noteEntries, ...sideQuests]} email={email} github={contact("github")} />;
 }

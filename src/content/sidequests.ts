@@ -18,6 +18,8 @@ export interface SideQuest {
   /** The full story is hidden behind an access code; only the teaser is public. */
   confidential?: boolean;
   teaser?: string;
+  /** Listed with a Draft label while the write-up is still being written; the page shows no story yet. */
+  draft?: boolean;
   intro: string[];
   sections: SideQuestSection[];
 }
@@ -26,6 +28,10 @@ export interface SideQuest {
 // (scripts/seed-content.mjs) can read the same data without a TypeScript loader.
 // Confidential quests carry no story here; it lives only in Sanity's private documents.
 export const sideQuests: SideQuest[] = sideQuestsData;
+
+// Drafts live only here, not in Sanity, so the site always merges them in. When one is ready,
+// move it into Studio and delete it from sidequests.json.
+export const draftSideQuests: SideQuest[] = sideQuests.filter((quest) => quest.draft);
 
 export function getSideQuest(slug: string): SideQuest | undefined {
   return sideQuests.find((quest) => quest.slug === slug);

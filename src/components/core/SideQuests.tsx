@@ -2,6 +2,7 @@ import Link from "next/link";
 import { LockClosedIcon } from "@heroicons/react/20/solid";
 import MoreLink from "@/components/core/MoreLink";
 import StatusTag from "@/components/core/StatusTag";
+import { DraftTag } from "@/components/core/DraftPost";
 import type { SideQuest } from "@/content/sidequests";
 
 /** How many side quests the home page shows before linking to /sidequests. */
@@ -23,7 +24,7 @@ export function SideQuestList({ quests }: { quests: SideQuest[] }) {
               <p className="mt-1 text-xs leading-5 text-gray-600 dark:text-neutral-400">{quest.tagline}</p>
             </div>
             <div className="sm:pt-0.5 sm:text-right">
-              <StatusTag status={quest.status} />
+              {quest.draft ? <DraftTag /> : <StatusTag status={quest.status} />}
             </div>
           </Link>
         </li>
