@@ -23,8 +23,15 @@ const WIDTH_SPRING = { type: "spring", stiffness: 420, damping: 38, mass: 0.8 } 
 // Before the first section (or on pages with no sections) the pill shows the page title,
 // and appears once that title has scrolled out of view.
 const PAGE_TITLE_SELECTOR = "main h1";
+// Within this many pixels of the top the pill never shows (and the dock stays visible).
+const NEAR_TOP_PX = 80;
 
 function readActiveTitle(): string | null {
+  // Near the top, stay hidden. A post that opens with an h2 high on a tall screen would otherwise
+  // count as "in a section" at scrollY 0, and since the dock hides while this pill shows, scrolling
+  // back to the top could never bring the dock back.
+  if (window.scrollY < NEAR_TOP_PX) return null;
+
   const headings = Array.from(document.querySelectorAll<HTMLElement>(HEADING_SELECTOR)).filter(
     (heading) => heading.offsetParent !== null && heading.textContent?.trim(),
   );
