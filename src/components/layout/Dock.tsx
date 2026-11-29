@@ -142,7 +142,7 @@ export default function Dock({ mailHref }: { mailHref: string }) {
                     />
                   )}
                   <ItemIcon aria-hidden className="relative h-[18px] w-[18px]" />
-                  {active && <span className="relative whitespace-nowrap font-medium">{label}</span>}
+                  {active && <span className="relative whitespace-nowrap text-[13px] font-medium sm:text-sm">{label}</span>}
                 </Link>
               </li>
             );
