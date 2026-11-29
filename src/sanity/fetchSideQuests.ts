@@ -1,4 +1,4 @@
-import { getSideQuest as getLocalSideQuest, sideQuests as localSideQuests, type SideQuest } from "@/content/sidequests";
+import { draftSideQuests, getSideQuest as getLocalSideQuest, sideQuests as localSideQuests, type SideQuest } from "@/content/sidequests";
 import { sanityClient } from "./client";
 
 const sideQuestFields = `
@@ -41,13 +41,19 @@ function clean(quest: SideQuest): SideQuest {
 const withoutStory = (quest: SideQuest): SideQuest => ({ ...quest, intro: [], sections: [] });
 const localFallback = (quest: SideQuest): SideQuest => (sanityClient ? withoutStory(quest) : quest);
 
+// Drafts have no story to leak, so they're appended to whatever Sanity returns (skipping any slug it already has).
+function withLocalDrafts(quests: SideQuest[]): SideQuest[] {
+  const slugs = new Set(quests.map(({ slug }) => slug));
+  return [...quests, ...draftSideQuests.filter(({ slug }) => !slugs.has(slug))];
+}
+
 // Side quests are edited in Sanity Studio. If Sanity has none or can't be reached,
 // the copies in src/content/sidequests.json are used instead.
 export async function getSideQuests(): Promise<SideQuest[]> {
   if (sanityClient) {
     try {
       const quests = await sanityClient.fetch<SideQuest[]>(sideQuestsQuery, {}, fetchOptions);
-      if (quests.length > 0) return quests.map(clean);
+      if (quests.length > 0) return withLocalDrafts(quests.map(clean));
     } catch (error) {
       console.error("Unable to load side quests from Sanity; using the local copies without stories.", error);
     }
@@ -64,8 +70,9 @@ export async function getSideQuest(slug: string): Promise<SideQuest | undefined>
         fetchOptions,
       );
       if (quest) return clean(quest);
-      // Sanity is up and manages side quests: a missing slug really is missing (e.g. deleted in Studio).
-      if (total > 0) return undefined;
+      // Sanity is up and manages side quests: a missing slug really is missing (e.g. deleted in Studio),
+      // unless it's a local draft, which never lives in Sanity.
+      if (total > 0) return draftSideQuests.find((draft) => draft.slug === slug);
     } catch (error) {
       console.error(`Unable to load side quest "${slug}" from Sanity; using the local copy without its story.`, error);
     }

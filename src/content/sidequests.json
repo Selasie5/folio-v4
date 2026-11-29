@@ -463,5 +463,19 @@
         ]
       }
     ]
+  },
+  {
+    "slug": "sync-engine-poc",
+    "name": "Sync engine POC",
+    "tagline": "A local-first sync engine built from scratch, to learn how Linear-style sync works before bringing it into our product",
+    "status": "Draft",
+    "role": "Software Engineer",
+    "draft": true,
+    "link": {
+      "label": "View on GitHub",
+      "href": "https://github.com/Selasie5/sync-engine-poc"
+    },
+    "intro": [],
+    "sections": []
   }
 ]

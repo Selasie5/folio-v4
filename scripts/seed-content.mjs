@@ -28,7 +28,8 @@ const stableJson = (value) =>
   );
 const CONTENT_FIELDS = ["tagline", "role", "period", "link", "intro", "sections"];
 // Plain JSON so this runs on any supported Node version (no TypeScript loader needed).
-const sideQuests = JSON.parse(readFileSync(path.join(root, "src/content/sidequests.json"), "utf8"));
+// Drafts (draft: true) stay local until they are written, so they are never seeded.
+const sideQuests = JSON.parse(readFileSync(path.join(root, "src/content/sidequests.json"), "utf8")).filter((quest) => !quest.draft);
 
 // Mirrors src/content/fallback.ts.
 const techStack = [
