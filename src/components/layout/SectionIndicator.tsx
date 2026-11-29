@@ -23,8 +23,15 @@ const WIDTH_SPRING = { type: "spring", stiffness: 420, damping: 38, mass: 0.8 } 
 // Before the first section (or on pages with no sections) the pill shows the page title,
 // and appears once that title has scrolled out of view.
 const PAGE_TITLE_SELECTOR = "main h1";
+// Within this many pixels of the top the pill never shows (and the dock stays visible).
+const NEAR_TOP_PX = 80;
 
 function readActiveTitle(): string | null {
+  // Near the top, stay hidden. A post that opens with an h2 high on a tall screen would otherwise
+  // count as "in a section" at scrollY 0, and since the dock hides while this pill shows, scrolling
+  // back to the top could never bring the dock back.
+  if (window.scrollY < NEAR_TOP_PX) return null;
+
   const headings = Array.from(document.querySelectorAll<HTMLElement>(HEADING_SELECTOR)).filter(
     (heading) => heading.offsetParent !== null && heading.textContent?.trim(),
   );
@@ -77,6 +84,17 @@ export default function SectionIndicator() {
   const { scrollYProgress } = useScroll();
   const smoothProgress = useSpring(scrollYProgress, RING_SPRING);
   const ringProgress = reduceMotion ? scrollYProgress : smoothProgress;
+
+  // Both pills sit at the bottom centre, so while this one is showing, the site dock steps aside
+  // (see .site-dock in globals.css). Back near the top the indicator hides and the dock returns.
+  useEffect(() => {
+    const root = document.documentElement;
+    if (title) root.dataset.readingIndicator = "";
+    else delete root.dataset.readingIndicator;
+    return () => {
+      delete root.dataset.readingIndicator;
+    };
+  }, [title]);
 
   useEffect(() => {
     // setState bails out when the title is unchanged, so scrolling within a section doesn't re-render.
