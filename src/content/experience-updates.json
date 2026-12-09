@@ -16,16 +16,16 @@
       "period": "Jul 2026 – Present",
       "insertAt": 0,
       "achievements": [
-        "Led incident response for a critical outage of the client portal: traced misleading browser errors to a failed backend service and an unavailable database, restored service on new infrastructure, and fixed the data-model defects that surfaced during recovery.",
-        "Led a reliability audit of the core banking platform, eliminating a class of session-handling failures across its microservices and correcting data-integrity issues in live customer records.",
-        "Design and build APIs across a Java/Spring Boot microservice architecture and its Node.js services, and own the integration between them, from API-gateway routing to the contracts the frontend applications depend on.",
-        "Designed and shipped a secure, S3-compatible object storage service with signed-URL access, identity-based permissions and automated security testing.",
-        "Built the CI/CD pipeline for staging releases with GitHub Actions, with managed secrets and type-safety gates so broken builds never ship.",
-        "Drive frontend platform direction across a multi-app fintech suite: leading the migration to TypeScript and Tailwind CSS and setting technical and UX direction for the core banking product."
+        "Lead production reliability for a multi-tenant core banking platform, owning incident response end to end: root-cause analysis across services, databases and infrastructure, and the fixes and runbooks that keep failures from recurring.",
+        "Set reliability and data-integrity standards across the platform’s microservices, driving audits that removed whole classes of failures rather than individual bugs.",
+        "Own the service architecture between the Java/Spring Boot microservices, Node.js services and frontend applications, defining the API contracts, gateway routing and error-handling conventions that teams build on.",
+        "Deliver new banking products end to end, including payroll and fixed-asset accounting with double-entry ledger integration, coordinating backend, frontend and operations work from design to tenant rollout.",
+        "Built and own the release process for staging and production: GitHub Actions CI/CD with environment-scoped secrets and quality gates, plus tenant database migrations and staged rollouts so changes reach production safely.",
+        "Architected a secure, S3-compatible object storage service for the product suite, with signed-URL access, identity-based permissions and automated security testing.",
+        "Set frontend platform and UX direction across a multi-app fintech suite, leading the suite-wide move to TypeScript and Tailwind CSS and the redesign of the core banking product."
       ],
       "techStack": [
-        "TypeScript", "JavaScript", "React", "Tailwind CSS", "Node.js", "Express",
-        "Java", "Spring Boot", "MySQL", "SQL", "PM2", "GitHub Actions", "Nginx", "Linux", "Shell", "Figma"
+        "TypeScript", "JavaScript", "React", "Tailwind CSS", "Node.js", "Express", "Java", "Spring Boot", "PostgreSQL", "MySQL", "SQL", "PM2", "GitHub Actions", "Nginx", "Linux", "Shell", "Figma"
       ]
     },
     {
